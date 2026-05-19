@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quize Helper</title>
+</head>
+<body>
+   
+    <div class="box"> 
+
+    <h1>Gemini Quize Helper</h1>
+
+    <input type="text" id="topic" placeholder="write your topic">
+    <button id="showbtn">Show</button>
+
+    <div id="question"></div>
+    <!-- <div id="answer"></div> -->
+
+ </div>
+
+
+
+<script>
+
+const input = document.getElementById("topic")
+const showbtn = document.getElementById("showbtn")
+const question = document.getElementById("question")
+// const answer = document.getElementById("answer")
+
+showbtn.addEventListener("click", () => {
+    getquize()
+})
+
+const getquize = async () => {
+
+    const topic = input.value;
+
+    const prompt = `Create multiple simple questions and answers on first question with first answer on ${topic}.
+    Give at least 5 questions.
+    `;
+    
+
+    const apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=AIzaSyDDNC1Duqz7_aL_5PPRPTb6qJXkH1L1XNo"
+
+    const option = {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            contents: [{
+                parts: [{
+                    text: prompt
+                }]
+            }]
+        })
+    };
+
+    try {
+        question.innerText = "Loading Question...";
+        // answer.innerText = "Loading Answer...";
+
+        const response = await fetch(apiUrl, option);
+
+        if (!response.ok) {
+            throw new Error("API Error");
+        }
+
+        const data = await response.json();
+
+        const quize = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No quiz found";
+
+        question.innerHTML = "";
+// answer.innerHTML = "";
+
+const allQA = quize.split("Question:");
+
+allQA.forEach((item) => {
+    if(item.trim() !== "") {
+        const parts = item.split("Answer:");
+
+        const q = parts[0];
+        const a = parts[1];
+
+        const qDiv = document.createElement("div");
+        qDiv.innerText = "Q: " + q;
+
+        // const aDiv = document.createElement("div");
+        // aDiv.innerText = "A: " + a;
+
+        question.appendChild(qDiv);
+        // answer.appendChild(aDiv);
+    }
+});
+
+    } catch (error) {
+        console.log(error); 
+        question.innerText = "";
+        // answer.innerText = "";
+    }
+};
+
+</script>
+
+<style>
+
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+
+.box{
+    background: white;
+    padding: 45px;
+    border-radius: 15px;
+    width: 400px;
+    text-align: center;
+}
+
+h1 {
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+input {
+    width: 90%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    outline: none;
+    margin-bottom: 10px;
+}
+
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    background: #667eea;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #5abbd8;
+}
+
+#question {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+#answer {
+    margin-top: 10px;
+    color: #333;
+}
+
+</style>
+
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
